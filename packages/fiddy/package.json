@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@msb235/blits": "0.14.0"
+    "@msb235/blits": "2.0.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
