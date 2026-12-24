@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "fiddy": ["./packages/fiddy/src/index.ts"],
+      "@lab/*": ["./apps/lab/src/*"]
+    }
+  }
+}

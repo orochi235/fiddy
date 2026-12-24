@@ -1,4 +1,4 @@
 enlist: 6
 plugin: node
-run: node_modules/.bin/vitest run --root packages/fiddy
+run: env ALPO=npm node_modules/.bin/vitest run --root packages/fiddy
 runner: vitest
