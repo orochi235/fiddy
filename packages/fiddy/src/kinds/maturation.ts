@@ -21,6 +21,9 @@ export const pipeParam = (fallback: number): ParamSpec => ({ key: 'pipe', label:
 /** `drawn` keeps the radii a kind draws with; `pipe` thickens them by the pipe model as the tree fills in. */
 export const girthParam: ParamSpec = { key: 'girth', label: 'Girth', type: 'choice', default: 'drawn', options: ['drawn', 'pipe'] };
 
+/** `pipeParam` for a kind whose `girth` param chooses. */
+export const chosenPipeParam = (fallback: number): ParamSpec => ({ ...pipeParam(fallback), when: { key: 'girth', is: 'pipe' } });
+
 /** For a kind that always thickens by the pipe model. */
 export const piped = (p: Record<string, ParamValue>): Maturation => ({ elongate: p.elongate as number, pipe: p.pipe as number });
 

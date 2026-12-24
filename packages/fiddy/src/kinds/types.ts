@@ -3,7 +3,10 @@ import type { Rng } from '../random.js';
 import type { Bud, Polygon, TreeNode } from '../skeleton.js';
 import type { Maturation } from './maturation.js';
 
-export type ParamSpec =
+export type ParamSpec = {
+  /** Read only while the stage's param `key` is `is`; a UI leaves its field out otherwise. */
+  when?: { key: string; is: ParamValue };
+} & (
   | {
       key: string;
       label: string;
@@ -15,7 +18,8 @@ export type ParamSpec =
       suffix?: string;
     }
   | { key: string; label: string; type: 'text'; default: string }
-  | { key: string; label: string; type: 'choice'; default: string; options: readonly string[] };
+  | { key: string; label: string; type: 'choice'; default: string; options: readonly string[] }
+);
 
 export interface StageContext {
   stage: Stage;

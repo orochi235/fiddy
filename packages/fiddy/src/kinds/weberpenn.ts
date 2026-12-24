@@ -2,7 +2,7 @@ import type { ParamValue } from '../design.js';
 import { type Frame, forward, roll, tidy, yaw } from '../frame.js';
 import type { Rng } from '../random.js';
 import type { Bud, TreeNode } from '../skeleton.js';
-import { chosen, elongateParam, girthParam, pipeParam } from './maturation.js';
+import { chosen, chosenPipeParam, elongateParam, girthParam } from './maturation.js';
 import type { ParamSpec, StageKind } from './types.js';
 
 const RAD = Math.PI / 180;
@@ -159,7 +159,7 @@ export const weberPenn: StageKind = {
     ...levelParams(3),
     elongateParam,
     girthParam,
-    pipeParam(2.5),
+    chosenPipeParam(2.5),
   ],
   mature: chosen,
   apply({ stage, params, buds, nodes, rng }) {

@@ -4,7 +4,7 @@ import { DEFAULT_MODULE_CAP } from '../lsystem/rewrite.js';
 import { interpret } from '../lsystem/turtle.js';
 import type { Rng } from '../random.js';
 import type { Bud } from '../skeleton.js';
-import { chosen, elongateParam, girthParam, pipeParam } from './maturation.js';
+import { chosen, chosenPipeParam, elongateParam, girthParam } from './maturation.js';
 import type { StageKind } from './types.js';
 
 const RAD = Math.PI / 180;
@@ -42,7 +42,7 @@ export const lsystem: StageKind = {
     { key: 'cap', label: 'Module cap', type: 'number', default: DEFAULT_MODULE_CAP, min: 1000, max: 2_000_000, step: 1000 },
     elongateParam,
     girthParam,
-    pipeParam(2.5),
+    chosenPipeParam(2.5),
   ],
   mature: chosen,
   apply({ stage, params, buds, nodes, polygons, rng }) {
