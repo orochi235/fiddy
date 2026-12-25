@@ -1,5 +1,5 @@
 import type { ParamValue } from '../design.js';
-import { generationsOf, grammarOf } from '../lsystem/cache.js';
+import { derivationWork, generationsOf, grammarOf } from '../lsystem/cache.js';
 import { DEFAULT_MODULE_CAP } from '../lsystem/rewrite.js';
 import { interpret } from '../lsystem/turtle.js';
 import type { Rng } from '../random.js';
@@ -45,15 +45,16 @@ export const lsystem: StageKind = {
     chosenPipeParam(2.5),
   ],
   mature: chosen,
-  apply({ stage, params, buds, nodes, polygons, rng }) {
+  apply({ stage, params, buds, nodes, polygons, rng, budget }) {
     const p = lsystemParams(params);
     const stochastic = grammarOf(p.grammar).stochastic;
     const seeds = derivationSeeds(p.grammar, rng, buds.length);
     const out: Bud[] = [];
-    const opts = { delta: p.delta * RAD, step: p.step, width: p.width, thin: p.thin, stage: stage.id, cap: p.cap };
+    const opts = { delta: p.delta * RAD, step: p.step, width: p.width, thin: p.thin, stage: stage.id, cap: p.cap, budget };
     buds.forEach((bud, i) => {
-      const modules = generationsOf(p.grammar, p.n, p.cap, seeds[i]).at(-1)!;
-      out.push(...interpret(modules, bud, nodes, polygons, stochastic ? { ...opts, bud: i } : opts));
+      const generations = generationsOf(p.grammar, p.n, p.cap, seeds[i]);
+      if (i === 0 || stochastic) budget.spend(derivationWork(generations));
+      for (const b of interpret(generations.at(-1)!, bud, nodes, polygons, stochastic ? { ...opts, bud: i } : opts)) out.push(b);
     });
     return out;
   },

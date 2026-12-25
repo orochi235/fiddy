@@ -1,3 +1,4 @@
+import { type Budget, VOXEL_WORK } from '../budget.js';
 import { length, scale, type Vec3 } from '../vec.js';
 
 const OFFSET = 1 << 15;
@@ -15,7 +16,15 @@ export class ShadowGrid {
     readonly size: number,
     readonly strength: number,
     readonly depth: number,
+    /** What casting spends from, when it is counted. */
+    private readonly budget?: Budget,
   ) {}
+
+  /** How many voxels one bud shades: the sum of (2q + 1)² over its layers. */
+  private get voxels(): number {
+    const d = this.depth;
+    return ((d + 1) * (2 * d + 1) * (2 * d + 3)) / 3;
+  }
 
   private cell(p: Vec3): [number, number, number] {
     return [Math.floor(p[0] / this.size), Math.floor(p[1] / this.size), Math.floor(p[2] / this.size)];
@@ -34,6 +43,7 @@ export class ShadowGrid {
 
   /** Adds the shadow of a bud at `p`, or with `sign` −1 takes it away again. */
   cast(p: Vec3, sign: 1 | -1 = 1): void {
+    this.budget?.spend(VOXEL_WORK * this.voxels);
     const [i, j, k] = this.cell(p);
     for (let q = 0; q <= this.depth; q++) {
       const s = sign * this.layer(q);

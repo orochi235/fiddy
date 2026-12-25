@@ -1,3 +1,4 @@
+import type { Budget } from '../budget.js';
 import type { ParamValue, Stage } from '../design.js';
 import type { Rng } from '../random.js';
 import type { Bud, Polygon, TreeNode } from '../skeleton.js';
@@ -34,6 +35,9 @@ export interface StageContext {
   rng: Rng;
   /** Where in its loop the design is posed, 0–1: the design's `clock`, or 0 without one. */
   clock: number;
+  /** The work the whole design may still take. A stage spends from it as it works, and lets what
+   *  it throws pass. */
+  budget: Budget;
 }
 
 /** One kind of stage: its params as data, which a UI builds its fields from, and what it does.

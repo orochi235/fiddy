@@ -1,4 +1,5 @@
 export { type Animator, animate, type Moment } from './animate.js';
+export { Budget, NODE_WORK, WORK_BUDGET, WorkBudgetError } from './budget.js';
 export {
   DEFAULT_TIMING,
   type Design,

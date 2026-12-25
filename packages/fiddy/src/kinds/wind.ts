@@ -1,3 +1,4 @@
+import { CARRY_WORK } from '../budget.js';
 import { blow } from '../wind.js';
 import type { StageKind } from './types.js';
 
@@ -19,7 +20,8 @@ export const wind: StageKind = {
     { key: 'flex', label: 'Flex exponent', type: 'number', default: 3, min: 2, max: 6, step: 0.1 },
     { key: 'turbulence', label: 'Turbulence', type: 'number', default: 0.3, min: 0, max: 1, step: 0.01 },
   ],
-  apply({ params, buds, nodes, polygons, rng, clock }) {
+  apply({ params, buds, nodes, polygons, rng, clock, budget }) {
+    budget.spend(CARRY_WORK * (nodes.length + polygons.length + buds.length));
     // Whole cycles per loop, so the wind meets itself where the loop wraps.
     const cycles = (key: string) => Math.max(0, Math.round(params[key] as number));
     const w = {

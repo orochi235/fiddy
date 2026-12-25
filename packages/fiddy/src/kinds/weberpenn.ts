@@ -1,3 +1,4 @@
+import { type Budget, NODE_WORK } from '../budget.js';
 import type { ParamValue } from '../design.js';
 import { type Frame, forward, roll, tidy, yaw } from '../frame.js';
 import type { Rng } from '../random.js';
@@ -81,6 +82,7 @@ interface Grower {
   nodes: TreeNode[];
   rng: Rng;
   stage: string;
+  budget: Budget;
   out: Bud[];
 }
 
@@ -94,6 +96,7 @@ function growStem(g: Grower, s: Stem): void {
   const next = s.level + 1;
   const count = next <= p.levels ? p.level[next - 1]!.branches : 0;
   const base = s.level === 0 ? p.base * s.length : 0;
+  g.budget.spend(NODE_WORK * (count + p.segments));
   const offsets = Array.from({ length: count }, (_, k) => base + ((s.length - base) * (k + 0.5)) / count);
   const segLen = s.length / p.segments;
   const stops = [
@@ -162,9 +165,9 @@ export const weberPenn: StageKind = {
     chosenPipeParam(2.5),
   ],
   mature: chosen,
-  apply({ stage, params, buds, nodes, rng }) {
+  apply({ stage, params, buds, nodes, rng, budget }) {
     const p = weberPennParams(params);
-    const g: Grower = { p, nodes, rng, stage: stage.id, out: [] };
+    const g: Grower = { p, nodes, rng, stage: stage.id, budget, out: [] };
     for (const bud of buds) {
       growStem(g, { frame: bud.frame, parent: bud.node, length: p.length, radius: p.width, born: 0, order: bud.order, level: 0 });
     }

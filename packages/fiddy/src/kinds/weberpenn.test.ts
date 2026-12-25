@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Budget } from '../budget.js';
 import { type Design, restack, type Stage } from '../design.js';
 import { type Frame, pitch, roll, UPRIGHT, yaw } from '../frame.js';
 import { grow } from '../grow.js';
@@ -65,7 +66,7 @@ describe('the Weber–Penn stage', () => {
     const bud: Bud = { node: 0, frame, order: 2, vigor: 1 };
     const nodes: TreeNode[] = [{ id: 0, parent: null, pos: frame.pos, radius: 1, order: 2, stage: 'x', born: 0 }];
     const stage: Stage = { id: 'wp', kind: 'weberpenn', params: { levels: 1, branches1: 3, curve: 0, length: 6, segments: 3 }, input: { from: [] } };
-    const buds = weberPenn.apply({ stage, params: paramsOf(stage), buds: [bud], nodes, polygons: [], rng: streamFor(1, 'wp'), clock: 0 });
+    const buds = weberPenn.apply({ stage, params: paramsOf(stage), buds: [bud], nodes, polygons: [], rng: streamFor(1, 'wp'), clock: 0, budget: new Budget() });
 
     const trunk = nodes.filter((n) => n.order === 2 && n.stage === 'wp');
     expect(trunk[0]!.parent).toBe(0);
