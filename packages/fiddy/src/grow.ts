@@ -1,3 +1,4 @@
+import { Budget, CARRY_WORK } from './budget.js';
 import { type Design, selectBuds } from './design.js';
 import { kindOf, paramsOf } from './kinds/index.js';
 import { pose } from './pose.js';
@@ -13,8 +14,9 @@ export type StageResult =
   | { stage: string; unreached: true };
 
 /** The skeleton after each stage, in order. A stage that throws carries its error, and every
- *  stage reading from it, directly or not, is unreached. */
-export function growSteps(design: Design): StageResult[] {
+ *  stage reading from it, directly or not, is unreached. All of them spend from one `budget`, so the
+ *  stage that passes it is the one that fails. */
+export function growSteps(design: Design, budget = new Budget()): StageResult[] {
   const out = new Map<string, Skeleton | null>();
   const results: StageResult[] = [];
   const ends = new Map(spansOf(design).map((s) => [s.stage, s.end]));
@@ -32,6 +34,7 @@ export function growSteps(design: Design): StageResult[] {
     }
     const input = (sources[0] as Skeleton | undefined) ?? emptySkeleton();
     try {
+      budget.spend(CARRY_WORK * (input.nodes.length + input.polygons.length + input.buds.length + design.stages.length));
       const kind = kindOf(stage.kind);
       const { chosen, rest } = kind.whole ? { chosen: [...input.buds], rest: [] } : selectBuds(input, stage.input.select);
       const nodes = [...input.nodes];
@@ -44,6 +47,7 @@ export function growSteps(design: Design): StageResult[] {
         polygons,
         rng: streamFor(design.seed, stage.id),
         clock: design.clock ?? 0,
+        budget,
       });
       const raw = { nodes, buds: [...rest, ...buds], polygons };
       out.set(stage.id, raw);

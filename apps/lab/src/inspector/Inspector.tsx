@@ -1,4 +1,4 @@
-import { KINDS, lsystemParams, type Motion, paramsOf, type Selector, type Stage, takeDefines } from 'fiddy';
+import { KINDS, lsystemParams, type Motion, paramsInUse, paramsOf, type Selector, type Stage, takeDefines } from 'fiddy';
 import { MenuButton, Select } from '@weasel-js/ui';
 import type { Hover } from '../tree/draw';
 import { GrammarPanel } from './GrammarPanel';
@@ -75,7 +75,7 @@ export function Inspector({ stage, seed, hover, onHover, onStage, onAdd, onRemov
 
       <section className="fd-inspector-section">
         <h4>Settings</h4>
-        {kind?.params.map((spec) =>
+        {(kind ? paramsInUse(stage) : []).map((spec) =>
           spec.type === 'number' ? (
             <NumberField
               key={spec.key}

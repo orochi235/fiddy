@@ -1,3 +1,4 @@
+import { Budget } from '../budget.js';
 import { parseGrammar } from './parse.js';
 import { derivations } from './rewrite.js';
 import type { Grammar, Module } from './types.js';
@@ -35,12 +36,17 @@ export function grammarOf(text: string): Grammar {
   return g;
 }
 
+const workOf = new WeakMap<Module[][], number>();
+
 const SEP = '\u0000';
 // Room for one derivation per bud of a stochastic crown, so an animated angle does not re-derive.
 const derived = memo<Module[][] | Error>(64, (key) => {
   const [text, n, cap, seed] = key.split(SEP);
   try {
-    return derivations(grammarOf(text!), Number(n), Number(cap), Number(seed));
+    const budget = new Budget();
+    const d = derivations(grammarOf(text!), Number(n), Number(cap), Number(seed), budget);
+    workOf.set(d, budget.spent);
+    return d;
   } catch (e) {
     return e as Error;
   }
@@ -53,3 +59,7 @@ export function generationsOf(text: string, n: number, cap: number, seed = 0): M
   if (d instanceof Error) throw d;
   return d;
 }
+
+/** The steps deriving `generations` took, remembered or not, so a design costs the same whatever was
+ *  grown before it. */
+export const derivationWork = (generations: Module[][]): number => workOf.get(generations) ?? 0;

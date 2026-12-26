@@ -57,9 +57,10 @@ export const colonizeKind: StageKind = {
     elongateParam,
   ],
   mature: piped,
-  apply({ stage, params, buds, nodes, rng }) {
+  apply({ stage, params, buds, nodes, rng, budget }) {
     const p = colonizeParams(params);
     if (buds.length === 0) return [];
+    budget.spend(p.points + buds.length);
     const envelope = envelopeFor(buds, p);
     const points = scatter(envelope, p.points, rng);
     const center = add(envelope.frame.pos, scale(envelope.frame.heading, p.height / 2));
@@ -69,7 +70,7 @@ export const colonizeKind: StageKind = {
       order: b.order,
       trunk: Math.ceil((distance(b.frame.pos, center) + Math.max(p.width, p.height) / 2) / p.step),
     }));
-    const grown = colonize(points, roots, { influence: p.influence, kill: p.kill, step: p.step, iterations: p.iterations });
+    const grown = colonize(points, roots, { influence: p.influence, kill: p.kill, step: p.step, iterations: p.iterations, budget });
 
     const first = nodes.length;
     const R = roots.length;

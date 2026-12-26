@@ -1,3 +1,4 @@
+import { Budget } from '../budget.js';
 import { mulberry32, type Rng } from '../random.js';
 import { type Grammar, type Module, ModuleCapError, type ModuleTemplate, type Pattern, type Rule } from './types.js';
 
@@ -27,6 +28,7 @@ interface Neighbors {
   ms: readonly Module[];
   pair: Int32Array;
   ignore: ReadonlySet<string>;
+  budget: Budget;
 }
 
 /** The modules matching `pats` before `i`, in reading order: ABOP's left context, which steps
@@ -36,6 +38,7 @@ function leftOf(n: Neighbors, i: number, pats: readonly Pattern[]): number[] | n
   let j = i - 1;
   for (let k = pats.length - 1; k >= 0; k--) {
     for (;;) {
+      n.budget.spend(1);
       if (j < 0) return null;
       const s = n.ms[j]!.symbol;
       if (n.ignore.has(s) || s === '[') j--;
@@ -57,6 +60,7 @@ function rightOf(n: Neighbors, i: number, pats: readonly Pattern[]): number[] | 
     if (p.symbol === ']') {
       let depth = 0;
       for (; j < n.ms.length; j++) {
+        n.budget.spend(1);
         const s = n.ms[j]!.symbol;
         if (s === '[') depth++;
         else if (s === ']' && depth-- === 0) break;
@@ -66,6 +70,7 @@ function rightOf(n: Neighbors, i: number, pats: readonly Pattern[]): number[] | 
       continue;
     }
     for (;;) {
+      n.budget.spend(1);
       if (j >= n.ms.length) return null;
       const s = n.ms[j]!.symbol;
       if (n.ignore.has(s)) j++;
@@ -113,14 +118,15 @@ function rewriteAt(rules: readonly Rule[], n: Neighbors, i: number, rng: Rng): M
 /** Every generation from the axiom (index 0) to `n`, each rewriting every module of the one
  *  before in parallel. A stochastic rule draws once per module it rewrites, in string order, from
  *  a stream fixed by `seed`, so raising `n` leaves the earlier generations as they were. Throws
- *  `ModuleCapError` once a generation would pass `cap` modules. */
-export function derivations(grammar: Grammar, n: number, cap = DEFAULT_MODULE_CAP, seed = 0): Module[][] {
+ *  `ModuleCapError` once a generation would pass `cap` modules, and spends a step from `budget` for
+ *  each module written and each one a context looks at. */
+export function derivations(grammar: Grammar, n: number, cap = DEFAULT_MODULE_CAP, seed = 0, budget = new Budget()): Module[][] {
   const rng = mulberry32(seed);
   const out: Module[][] = [grammar.axiom];
   const none = new Int32Array(0);
   for (let g = 1; g <= n; g++) {
     const prev = out[g - 1]!;
-    const near: Neighbors = { ms: prev, pair: grammar.contextual ? partners(prev) : none, ignore: grammar.ignore };
+    const near: Neighbors = { ms: prev, pair: grammar.contextual ? partners(prev) : none, ignore: grammar.ignore, budget };
     const next: Module[] = [];
     for (let i = 0; i < prev.length; i++) {
       const m = prev[i]!;
@@ -134,6 +140,7 @@ export function derivations(grammar: Grammar, n: number, cap = DEFAULT_MODULE_CA
       }
       if (next.length > cap) throw new ModuleCapError(cap, g);
     }
+    budget.spend(next.length + 1);
     out.push(next);
   }
   return out;

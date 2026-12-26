@@ -88,6 +88,11 @@ animate(design: Design): { moving: boolean; at(seconds: number): Design }
 - **`node.stage`** records which stage grew a node; **`node.module`** records which L-system module
   drew it; **`node.born`** orders growth for playback.
 
+**One work budget covers the whole design** (`packages/fiddy/src/budget.ts`). Every kind spends from it as
+it works, in steps of about 25 ns, and the stage that passes `WORK_BUDGET` is the one that fails, with a
+`WorkBudgetError`. A node's price includes posing and meshing it, so the budget bounds those too. The
+heaviest preset, two trees shading each other, takes 7.4 million of the 200 million steps (2026-12-25).
+
 A **stage kind** is one file in `packages/fiddy/src/kinds/`: its params declared as data (the lab builds
 panels from them) and `apply(skeleton, buds, params, rng)`. The first build ships two kinds: `seed`
 (one bud at the origin, pointing up) and `lsystem`.
@@ -385,7 +390,7 @@ or every diagram label renders blank.
 | Failure | Shown as |
 |---|---|
 | Grammar parse error | Underlined at its line and column in the editor; the stage box shows the error; the tree keeps the last good result, dimmed. |
-| A stage throws (module cap, bad param) | The diagram's error state on that box; stages downstream draw as unreached; the tree shows everything up to it. |
+| A stage throws (module cap, work budget, bad param) | The diagram's error state on that box; stages downstream draw as unreached; the tree shows everything up to it. |
 | A selector matches no buds | Not an error: the box reads "0 buds" and its preview is empty. |
 
 ## Testing

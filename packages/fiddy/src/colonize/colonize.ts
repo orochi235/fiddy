@@ -1,3 +1,4 @@
+import { type Budget, NODE_WORK } from '../budget.js';
 import { normalize, type Vec3 } from '../vec.js';
 import { Grid } from './grid.js';
 
@@ -17,6 +18,8 @@ export interface ColonizeOptions {
   kill: number;
   step: number;
   iterations: number;
+  /** What the growth spends from, when it is counted. */
+  budget?: Budget;
 }
 
 /** A node of the grown tree. The first `roots.length` stand for the roots themselves. */
@@ -60,7 +63,9 @@ export function colonize(points: readonly Vec3[], roots: readonly Root[], o: Col
 
   const notice = (n: number) => {
     const q = nodes[n]!.pos;
+    let weighed = 0;
     grid.near(q, reach, (i) => {
+      weighed++;
       if (!alive[i]) return;
       const p = points[i]!;
       const d2 = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
@@ -72,6 +77,7 @@ export function colonize(points: readonly Vec3[], roots: readonly Root[], o: Col
         nearestD2[i] = d2;
       }
     });
+    o.budget?.spend(weighed);
   };
 
   const add = (parent: number, dir: Vec3, born: number): number | null => {
@@ -83,6 +89,7 @@ export function colonize(points: readonly Vec3[], roots: readonly Root[], o: Col
       const s = nodes[c]!.pos;
       if ((s[0] - pos[0]) ** 2 + (s[1] - pos[1]) ** 2 + (s[2] - pos[2]) ** 2 < tooClose) return null;
     }
+    o.budget?.spend(NODE_WORK);
     const id = nodes.length;
     nodes.push({ pos, parent, root: from.root, order: from.order + (from.children > 0 ? 1 : 0), born, children: 0 });
     from.children++;
@@ -93,6 +100,7 @@ export function colonize(points: readonly Vec3[], roots: readonly Root[], o: Col
 
   for (let r = 0; r < roots.length; r++) notice(r);
   for (let iter = 1; iter <= o.iterations && living > 0; iter++) {
+    o.budget?.spend(points.length + roots.length);
     const pull = new Map<number, [number, number, number]>();
     for (let i = 0; i < points.length; i++) {
       const n = nearest[i]!;

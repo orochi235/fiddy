@@ -1,9 +1,13 @@
+import type { Budget } from '../budget.js';
 import type { ParamValue, Stage } from '../design.js';
 import type { Rng } from '../random.js';
 import type { Bud, Polygon, TreeNode } from '../skeleton.js';
 import type { Maturation } from './maturation.js';
 
-export type ParamSpec =
+export type ParamSpec = {
+  /** Read only while the stage's param `key` is `is`; a UI leaves its field out otherwise. */
+  when?: { key: string; is: ParamValue };
+} & (
   | {
       key: string;
       label: string;
@@ -15,7 +19,8 @@ export type ParamSpec =
       suffix?: string;
     }
   | { key: string; label: string; type: 'text'; default: string }
-  | { key: string; label: string; type: 'choice'; default: string; options: readonly string[] };
+  | { key: string; label: string; type: 'choice'; default: string; options: readonly string[] }
+);
 
 export interface StageContext {
   stage: Stage;
@@ -30,6 +35,9 @@ export interface StageContext {
   rng: Rng;
   /** Where in its loop the design is posed, 0–1: the design's `clock`, or 0 without one. */
   clock: number;
+  /** The work the whole design may still take. A stage spends from it as it works, and lets what
+   *  it throws pass. */
+  budget: Budget;
 }
 
 /** One kind of stage: its params as data, which a UI builds its fields from, and what it does.

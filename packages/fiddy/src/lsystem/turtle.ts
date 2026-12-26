@@ -1,3 +1,4 @@
+import { type Budget, NODE_WORK } from '../budget.js';
 import { type Frame, forward, level, pitch, roll, tidy, yaw } from '../frame.js';
 import type { Bud, Polygon, TreeNode } from '../skeleton.js';
 import type { Vec3 } from '../vec.js';
@@ -17,6 +18,8 @@ export interface TurtleOptions {
   cap: number;
   /** Written on every node as `bud`, when the stage derives a string per bud. */
   bud?: number;
+  /** What the walk spends from, when it is counted. */
+  budget?: Budget;
 }
 
 interface State {
@@ -60,6 +63,7 @@ const TIDY_EVERY = 64;
  * `G` move without drawing. Returns a bud at each node it made that ends a branch.
  */
 export function interpret(modules: readonly Module[], bud: Bud, nodes: TreeNode[], polygons: Polygon[], o: TurtleOptions): Bud[] {
+  o.budget?.spend(modules.length);
   const firstNew = nodes.length;
   const frames = new Map<number, { frame: Frame; order: number }>();
   const hasChild = new Set<number>();
@@ -71,6 +75,7 @@ export function interpret(modules: readonly Module[], bud: Bud, nodes: TreeNode[
   const place = (parent: number | null, module: number) => {
     const id = nodes.length;
     if (id - firstNew >= o.cap) throw new Error(`the turtle passed ${o.cap.toLocaleString('en-US')} nodes`);
+    o.budget?.spend(NODE_WORK);
     const node: TreeNode = { id, parent, pos: s.frame.pos, radius: s.width, order: s.order, stage: o.stage, born: s.dist, module };
     if (o.bud !== undefined) node.bud = o.bud;
     nodes.push(node);
@@ -121,6 +126,7 @@ export function interpret(modules: readonly Module[], bud: Bud, nodes: TreeNode[
         const done = open.pop();
         const points = done ? corners(done) : [];
         if (done && points.length >= 3) {
+          o.budget?.spend(NODE_WORK);
           const g: Polygon = { node: done.node, points, stage: o.stage, module: done.module };
           if (o.bud !== undefined) g.bud = o.bud;
           polygons.push(g);

@@ -1,11 +1,13 @@
 import { animate, emptySkeleton, growSteps, PRESETS, type Skeleton, type Stage } from 'fiddy';
+import { useHashLink } from '@weasel-js/labkit/link';
 import { PropertyRow, ResizeHandle, Select } from '@weasel-js/ui';
 import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Inspector } from './inspector/Inspector';
+import { LINK } from './link';
 import { usePaneWidth } from './paneWidth';
 import { Pipeline } from './pipeline/Pipeline';
 import { editStage, useFiddy, withStages } from './session';
-import { presetState, writeHash } from './state';
+import { presetState } from './state';
 import { Transport } from './transport/Transport';
 import type { Hover, RevealMode } from './tree/draw';
 import { lastGrown, treeAt } from './tree/shown';
@@ -48,7 +50,7 @@ export function Workspace() {
     if (!playing) setT((v) => (v >= before - 1e-6 ? grownBy(animator) : Math.min(v, animator.loop)));
   }, [animator]);
 
-  useEffect(() => writeHash(state), [state]);
+  useHashLink(state, setState, LINK);
 
   useEffect(() => {
     if (!playing) return;

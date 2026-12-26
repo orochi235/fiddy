@@ -49,5 +49,5 @@ moving param (`~` beside a setting). The whole design lives in the URL hash.
 
 It is live at [michaelbaker.tech/fiddy/](https://michaelbaker.tech/fiddy/), deployed from `main` by
 `.github/workflows/pages.yml`. `?bare` is the chromeless view for embedding: the hash's tree alone,
-growing on a loop over a transparent page. `?bare=still` shows it finished, and `&bg=rrggbb` paints a
-backdrop.
+growing on a loop over a transparent page. `?bare=still` shows it finished, and `&bg=` and 3, 4, 6, or 8 hex digits
+paints a backdrop.

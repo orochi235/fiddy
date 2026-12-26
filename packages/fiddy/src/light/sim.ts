@@ -1,3 +1,4 @@
+import { type Budget, NODE_WORK } from '../budget.js';
 import { aimed, type Frame, forward, roll, yaw } from '../frame.js';
 import type { Rng } from '../random.js';
 import type { Bud, TreeNode } from '../skeleton.js';
@@ -30,6 +31,7 @@ export interface LightOptions {
   /** Every node's radius as it forms; the pipe model thickens them as they age. */
   width: number;
   cap: number;
+  budget: Budget;
 }
 
 interface Metamer {
@@ -67,7 +69,7 @@ function randomUnit(rng: Rng): Vec3 {
  * grid (Palubicki et al. 2009). Appends finished nodes to `nodes`; returns buds at the live tips.
  */
 export function growLight(incoming: readonly Bud[], nodes: TreeNode[], rng: Rng, o: LightOptions): Bud[] {
-  const grid = new ShadowGrid(o.length, o.shadow, o.depth);
+  const grid = new ShadowGrid(o.length, o.shadow, o.depth, o.budget);
   const T = incoming.length;
   const mets: Metamer[] = [];
   const buds: SimBud[] = incoming.map((b, tree) => ({ tree, at: -1, frame: b.frame, order: b.order, tip: true, dead: false, v: 0 }));
@@ -77,6 +79,7 @@ export function growLight(incoming: readonly Bud[], nodes: TreeNode[], rng: Rng,
   const budElement = (i: number) => T + mets.length + i;
   function branching() {
     const n = T + mets.length + buds.length;
+    o.budget.spend(n);
     const children: number[][] = Array.from({ length: n }, () => []);
     const main = new Array<boolean>(n).fill(true);
     const order = (e: number) => (e < T ? incoming[e]!.order : mets[e - T]!.order);
@@ -144,6 +147,7 @@ export function growLight(incoming: readonly Bud[], nodes: TreeNode[], rng: Rng,
       const lateral = b.order > incoming[b.tree]!.order;
       let f = b.frame;
       for (let k = 0; k < n && mets.length < o.cap; k++) {
+        o.budget.spend(NODE_WORK);
         f = forward(aimed(f.pos, direction(f, lateral), f.left), o.length);
         mets.push({ parent: b.at >= 0 ? b.at : -1 - b.tree, pos: f.pos, order: b.order, born: c - 1 + (k + 1) / n, dead: false });
         b.at = mets.length - 1;

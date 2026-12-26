@@ -1,6 +1,6 @@
 import { defineInstrument } from '@weasel-js/labkit';
+import { initialState } from './link';
 import { bindEdits, EDIT, type FiddyState } from './session';
-import { initialState } from './state';
 import { Workspace } from './Workspace';
 
 /** One design and its views. The design opens from the URL hash, which the workspace keeps

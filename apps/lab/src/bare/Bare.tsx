@@ -1,6 +1,6 @@
 import { animate, emptySkeleton, growSteps } from 'fiddy';
 import { useEffect, useMemo, useState } from 'react';
-import { initialState } from '../state';
+import { initialState } from '../link';
 import { lastGrown, treeAt } from '../tree/shown';
 import { TreeView } from '../tree/TreeView';
 

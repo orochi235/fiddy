@@ -7,6 +7,7 @@ import { toGlb } from './gltf.js';
 import { leafMesh } from './leaves.js';
 import { polygonMesh } from './polygons.js';
 import { tubeMesh } from './tube.js';
+import { joinMeshes, type Mesh } from './types.js';
 
 /** A trunk of two segments with one branch off its middle. */
 const SMALL: Skeleton = {
@@ -73,6 +74,22 @@ describe('polygonMesh', () => {
     const m = polygonMesh({ ...SMALL, polygons: [square] });
     expect(Array.from(m.indices)).toEqual([0, 1, 2, 0, 2, 3]);
     expect(Array.from(m.normals.slice(0, 3))).toEqual([0, 0, 1]);
+  });
+});
+
+describe('joinMeshes', () => {
+  it('sets the meshes end to end, each indexing its own vertices', () => {
+    const a = tubeMesh(SMALL, { sides: 3 });
+    const b = leafMesh(SMALL, { size: 1 });
+    const m = joinMeshes(a, b);
+    expect(Array.from(m.positions)).toEqual([...a.positions, ...b.positions]);
+    expect(Array.from(m.normals)).toEqual([...a.normals, ...b.normals]);
+    expect(Array.from(m.indices)).toEqual([...a.indices, ...Array.from(b.indices, (i) => i + a.positions.length / 3)]);
+  });
+
+  it('joins a mesh of a million vertices', () => {
+    const big: Mesh = { positions: new Float32Array(3e6), normals: new Float32Array(3e6), indices: new Uint32Array(3) };
+    expect(joinMeshes(big, big).positions.length).toBe(6e6);
   });
 });
 

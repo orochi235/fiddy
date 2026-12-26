@@ -7,14 +7,21 @@ export interface Mesh {
 
 /** The meshes as one, indices shifted to match. */
 export function joinMeshes(...meshes: readonly Mesh[]): Mesh {
-  const b = new MeshBuilder();
+  const floats = meshes.reduce((n, m) => n + m.positions.length, 0);
+  const out: Mesh = {
+    positions: new Float32Array(floats),
+    normals: new Float32Array(floats),
+    indices: new Uint32Array(meshes.reduce((n, m) => n + m.indices.length, 0)),
+  };
+  let at = 0;
+  let next = 0;
   for (const m of meshes) {
-    const base = b.positions.length / 3;
-    b.positions.push(...m.positions);
-    b.normals.push(...m.normals);
-    for (const i of m.indices) b.indices.push(base + i);
+    out.positions.set(m.positions, at);
+    out.normals.set(m.normals, at);
+    for (const i of m.indices) out.indices[next++] = at / 3 + i;
+    at += m.positions.length;
   }
-  return b.build();
+  return out;
 }
 
 /** A mesh under construction, grown with plain arrays and frozen once. */

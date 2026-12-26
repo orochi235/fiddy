@@ -31,7 +31,7 @@ export const light: StageKind = {
     { key: 'cap', label: 'Node cap', type: 'number', default: 4000, min: 100, max: 50_000, step: 100 },
   ],
   mature: piped,
-  apply({ stage, params, buds, nodes, rng }) {
+  apply({ stage, params, buds, nodes, rng, budget }) {
     const n = (k: string) => params[k] as number;
     return growLight(buds, nodes, rng, {
       stage: stage.id,
@@ -51,6 +51,7 @@ export const light: StageKind = {
       shed: n('shed'),
       width: n('width'),
       cap: Math.round(n('cap')),
+      budget,
     });
   },
 };

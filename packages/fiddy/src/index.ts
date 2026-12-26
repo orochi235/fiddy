@@ -1,4 +1,5 @@
 export { type Animator, animate, type Moment } from './animate.js';
+export { Budget, NODE_WORK, WORK_BUDGET, WorkBudgetError } from './budget.js';
 export {
   DEFAULT_TIMING,
   type Design,
@@ -14,7 +15,7 @@ export {
 } from './design.js';
 export { type Frame, UPRIGHT } from './frame.js';
 export { grow, growSteps, type StageResult } from './grow.js';
-export { KINDS, kindOf, paramsOf } from './kinds/index.js';
+export { KINDS, kindOf, paramsInUse, paramsOf } from './kinds/index.js';
 export { derivationSeeds, lsystemParams } from './kinds/lsystem.js';
 export type { Maturation } from './kinds/maturation.js';
 export type { ParamSpec, StageContext, StageKind } from './kinds/types.js';
