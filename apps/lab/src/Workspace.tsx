@@ -1,13 +1,12 @@
-import { animate, emptySkeleton, growSteps, PRESETS, type Skeleton, type Stage } from 'fiddy';
+import { PRESETS, type Stage } from 'fiddy';
 import { useHashLink } from '@weasel-js/labkit/link';
 import { PropertyRow, ResizeHandle, Select } from '@weasel-js/ui';
-import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useState } from 'react';
 import { Inspector } from './inspector/Inspector';
 import { LINK } from './link';
 import { usePaneWidth } from './paneWidth';
 import { Pipeline } from './pipeline/Pipeline';
-import { useClock } from './playback/clock';
-import { lastGrown, treeAt } from './playback/shown';
+import { usePlayback } from './playback/usePlayback';
 import { editStage, useFiddy, withStages } from './session';
 import { presetState } from './state';
 import { Transport } from './transport/Transport';
@@ -38,18 +37,10 @@ export function Workspace() {
   const pipe = usePaneWidth('pipe', 400);
   const inspector = usePaneWidth('inspector', 340);
 
-  const animator = useMemo(() => animate(design), [design]);
-  const { t, playing, setPlaying, seek } = useClock(animator, { playing: false });
+  const { animator, steps, clock, tree } = usePlayback(design, reveal, { playing: false });
+  const { skeleton, finished, failed } = tree;
 
   useHashLink(state, setState, LINK);
-
-  const moment = useMemo(() => animator.at(t), [animator, t]);
-  const steps = useMemo(() => growSteps(design), [design]);
-  const { skeleton: current, failed } = useMemo(() => treeAt(animator, steps, moment, reveal), [animator, steps, moment, reveal]);
-  const good = useRef<Skeleton | null>(null);
-  if (current) good.current = current;
-  const skeleton = current ?? good.current ?? emptySkeleton();
-  const finished = lastGrown(steps)?.skeleton ?? skeleton;
 
   const stage = design.stages.find((s) => s.id === selected) ?? design.stages.at(-1) ?? null;
 
@@ -118,11 +109,11 @@ export function Workspace() {
         <Transport
           design={design}
           animator={animator}
-          t={t}
-          playing={playing}
+          t={clock.t}
+          playing={clock.playing}
           reveal={reveal}
-          onPlay={setPlaying}
-          onSeek={seek}
+          onPlay={clock.setPlaying}
+          onSeek={clock.seek}
           onReveal={setReveal}
         />
       </div>

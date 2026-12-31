@@ -1,7 +1,7 @@
-import { type Animator, growSteps, type Moment, pose, type Skeleton, type StageResult, WorkBudgetError } from 'fiddy';
+import { type Animator, emptySkeleton, growSteps, type Moment, pose, type Skeleton, type StageResult, WorkBudgetError } from 'fiddy';
 import type { RevealMode } from '@lab/tree/draw';
 
-export const lastGrown = (steps: readonly StageResult[]): Extract<StageResult, { raw: Skeleton }> | null => {
+const lastGrown = (steps: readonly StageResult[]): Extract<StageResult, { raw: Skeleton }> | null => {
   for (let i = steps.length - 1; i >= 0; i--) {
     const s = steps[i]!;
     if ('raw' in s) return s;
@@ -19,4 +19,23 @@ export function treeAt(animator: Animator, steps: readonly StageResult[], moment
   const grown = failed ? null : lastGrown(shown);
   const skeleton = grown ? pose(grown.raw, moment.design, moment.time, reveal === 'turtle' ? 'module' : 'born') : null;
   return { skeleton, failed };
+}
+
+export interface ShownTree {
+  skeleton: Skeleton;
+  /** The tree full grown, which a view fits to so growth happens in place. */
+  finished: Skeleton;
+  /** Whether a stage failed at this time, so `skeleton` is the last tree that grew. */
+  failed: boolean;
+}
+
+/** Answers what playback shows at `t` seconds, and remembers the last tree that grew, to stand in while a
+ *  stage fails, whether an edit broke it or a moving param did. */
+export function createHeldTree() {
+  let grown = emptySkeleton();
+  return (animator: Animator, steps: readonly StageResult[], t: number, reveal: RevealMode): ShownTree => {
+    const { skeleton, failed } = treeAt(animator, steps, animator.at(t), reveal);
+    if (skeleton) grown = skeleton;
+    return { skeleton: grown, finished: lastGrown(steps)?.skeleton ?? grown, failed };
+  };
 }
