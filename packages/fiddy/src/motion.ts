@@ -1,4 +1,5 @@
 import type { WaveShape } from '@msb235/blits';
+import { isFiniteNumber, isRecord } from './untrusted.js';
 
 export type { WaveShape };
 export const WAVE_SHAPES: readonly WaveShape[] = ['sine', 'triangle', 'saw', 'square'];
@@ -43,25 +44,23 @@ export function newMotion(kind: Motion['kind'], value: number, range: number): M
   };
 }
 
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** A motion from untrusted data, or `null` when nothing usable is there. */
-export function sanitizeMotion(value: unknown): Motion | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const v = value as Record<string, unknown>;
+export function sanitizeMotion(v: unknown): Motion | null {
+  if (!isRecord(v)) return null;
   if (v.kind === 'wave') {
     return {
       kind: 'wave',
       shape: WAVE_SHAPES.includes(v.shape as WaveShape) ? (v.shape as WaveShape) : 'sine',
-      cycles: finite(v.cycles) ? clamp(Math.round(v.cycles), 1, 1000) : 1,
-      depth: finite(v.depth) ? v.depth : 0,
-      phase: finite(v.phase) ? clamp(v.phase, 0, 1) : 0,
+      cycles: isFiniteNumber(v.cycles) ? clamp(Math.round(v.cycles), 1, 1000) : 1,
+      depth: isFiniteNumber(v.depth) ? v.depth : 0,
+      phase: isFiniteNumber(v.phase) ? clamp(v.phase, 0, 1) : 0,
     };
   }
   if (v.kind === 'keys' && Array.isArray(v.stops)) {
     const stops = v.stops
-      .filter((s): s is { at: number; value: number } => typeof s === 'object' && s !== null && finite(s.at) && finite(s.value))
+      .filter((s): s is { at: number; value: number } => isRecord(s) && isFiniteNumber(s.at) && isFiniteNumber(s.value))
       .map((s) => ({ at: clamp(s.at, 0, 1), value: s.value }))
       .sort((a, b) => a.at - b.at);
     if (stops.length === 0) return null;

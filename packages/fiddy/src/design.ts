@@ -1,5 +1,6 @@
 import { type Motion, sanitizeMotion } from './motion.js';
 import type { Bud, Skeleton } from './skeleton.js';
+import { isFiniteNumber, isRecord } from './untrusted.js';
 
 export type ParamValue = number | string | boolean;
 
@@ -77,13 +78,10 @@ export function selectBuds(skeleton: Skeleton, select: Selector | undefined): { 
   return { chosen, rest };
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-
 function sanitizeSelector(v: unknown): Selector | undefined {
   if (!isRecord(v)) return undefined;
   const out: Selector = {};
-  for (const k of ['minOrder', 'maxOrder', 'minHeight', 'maxHeight'] as const) if (finite(v[k])) out[k] = v[k];
+  for (const k of ['minOrder', 'maxOrder', 'minHeight', 'maxHeight'] as const) if (isFiniteNumber(v[k])) out[k] = v[k];
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
@@ -91,14 +89,14 @@ function sanitizeStage(v: unknown): Stage | null {
   if (!isRecord(v) || typeof v.id !== 'string' || typeof v.kind !== 'string' || !isRecord(v.params)) return null;
   const params: Record<string, ParamValue> = {};
   for (const [k, p] of Object.entries(v.params)) {
-    if (finite(p) || typeof p === 'string' || typeof p === 'boolean') params[k] = p;
+    if (isFiniteNumber(p) || typeof p === 'string' || typeof p === 'boolean') params[k] = p;
   }
   const stage: Stage = { id: v.id, kind: v.kind, params, input: { from: [] } };
   if (isRecord(v.motion)) {
     const motion: Record<string, Motion> = {};
     for (const [k, m] of Object.entries(v.motion)) {
       const ok = sanitizeMotion(m);
-      if (ok && finite(params[k])) motion[k] = ok;
+      if (ok && isFiniteNumber(params[k])) motion[k] = ok;
     }
     if (Object.keys(motion).length > 0) stage.motion = motion;
   }
@@ -114,11 +112,11 @@ export function sanitizeDesign(v: unknown): Design | null {
   const ids = new Set<string>();
   const unique = stages.filter((s) => !ids.has(s.id) && ids.add(s.id));
   if (unique.length === 0) return null;
-  const design: Design = { seed: finite(v.seed) ? Math.trunc(v.seed) : 1, stages: restack(unique) };
+  const design: Design = { seed: isFiniteNumber(v.seed) ? Math.trunc(v.seed) : 1, stages: restack(unique) };
   if (isRecord(v.time)) {
     const time: Partial<Timing> = {};
-    if (finite(v.time.grow) && v.time.grow > 0) time.grow = v.time.grow;
-    if (finite(v.time.loop) && v.time.loop > 0) time.loop = v.time.loop;
+    if (isFiniteNumber(v.time.grow) && v.time.grow > 0) time.grow = v.time.grow;
+    if (isFiniteNumber(v.time.loop) && v.time.loop > 0) time.loop = v.time.loop;
     design.time = time;
   }
   return design;
