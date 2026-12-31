@@ -111,5 +111,5 @@ export function Inspector({ stage, seed, hover, onHover, onStage, onAdd, onRemov
 
 function grammarProps(values: Stage['params']) {
   const p = lsystemParams(values);
-  return { text: p.grammar, n: p.n, delta: p.delta, cap: p.cap };
+  return { text: p.grammar, n: p.n, delta: p.delta, thin: p.thin, cap: p.cap };
 }

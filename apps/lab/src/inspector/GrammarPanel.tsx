@@ -11,6 +11,7 @@ interface Props {
   text: string;
   n: number;
   delta: number;
+  thin: number;
   cap: number;
   hover: Hover | null;
   onHover: (hover: Hover | null) => void;
@@ -31,7 +32,7 @@ function parsed(text: string): { grammar: Grammar } | { error: ParseError | Erro
 /** Where the grammar is written, and three pictures of it: each rule's successor drawn, every
  *  generation drawn, and the final string, linked to the tree by hover. A stochastic grammar
  *  derives a string per bud; the views show the first bud's. */
-export function GrammarPanel({ stage, seed, text, n, delta, cap, hover, onHover, onText }: Props) {
+export function GrammarPanel({ stage, seed, text, n, delta, thin, cap, hover, onHover, onText }: Props) {
   const result = useMemo(() => parsed(text), [text]);
   const bud = 'grammar' in result && result.grammar.stochastic ? 0 : undefined;
   const gens = useMemo((): Module[][] | Error | null => {
@@ -48,11 +49,11 @@ export function GrammarPanel({ stage, seed, text, n, delta, cap, hover, onHover,
     <div className="fd-grammar">
       <textarea className="fd-grammar-text" spellCheck={false} rows={Math.max(3, text.split('\n').length + 1)} value={text} onChange={(e) => onText(e.target.value)} />
       {'error' in result && <ErrorAt text={text} error={result.error} />}
-      {'grammar' in result && <RulePictures grammar={result.grammar} delta={delta} />}
+      {'grammar' in result && <RulePictures grammar={result.grammar} delta={delta} thin={thin} />}
       {gens instanceof Error && <p className="fd-grammar-error">{gens.message}</p>}
       {Array.isArray(gens) && (
         <>
-          <Generations gens={gens} delta={delta} title={`Generations${of}`} />
+          <Generations gens={gens} delta={delta} thin={thin} title={`Generations${of}`} />
           <LinkedString stage={stage} bud={bud} modules={gens.at(-1)!} hover={hover} onHover={onHover} title={`String${of}`} />
         </>
       )}
@@ -77,10 +78,10 @@ function ErrorAt({ text, error }: { text: string; error: Error }) {
   );
 }
 
-function RulePictures({ grammar, delta }: { grammar: Grammar; delta: number }) {
+function RulePictures({ grammar, delta, thin }: { grammar: Grammar; delta: number; thin: number }) {
   const rows = useMemo(
-    () => Object.values(grammar.rules).flatMap((rs) => rs.flatMap((r) => r.succ.map((alt, i) => ({ key: `${r.line}:${r.lhs}:${i}`, lhs: r.lhs, alt, sketch: turtleSketch(alt.body, delta) })))),
-    [grammar, delta],
+    () => Object.values(grammar.rules).flatMap((rs) => rs.flatMap((r) => r.succ.map((alt, i) => ({ key: `${r.line}:${r.lhs}:${i}`, lhs: r.lhs, alt, sketch: turtleSketch(alt.body, delta, thin) })))),
+    [grammar, delta, thin],
   );
   return (
     <section className="fd-grammar-section">
@@ -101,8 +102,8 @@ function RulePictures({ grammar, delta }: { grammar: Grammar; delta: number }) {
   );
 }
 
-function Generations({ gens, delta, title }: { gens: Module[][]; delta: number; title: string }) {
-  const sketches = useMemo(() => gens.map((g) => (g.length <= SKETCH_CAP ? turtleSketch(g, delta) : null)), [gens, delta]);
+function Generations({ gens, delta, thin, title }: { gens: Module[][]; delta: number; thin: number; title: string }) {
+  const sketches = useMemo(() => gens.map((g) => (g.length <= SKETCH_CAP ? turtleSketch(g, delta, thin) : null)), [gens, delta, thin]);
   return (
     <section className="fd-grammar-section">
       <h4>{title}</h4>
