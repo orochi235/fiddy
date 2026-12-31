@@ -1,7 +1,7 @@
 import type { Mesh as TreeMesh, TreeNode } from 'fiddy';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BARK, GROUND, LEAF, SOIL } from '../colors';
+import { BARK, GROUND, LEAF, SOIL } from '@lab/colors';
 
 function geometry(m: TreeMesh): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();

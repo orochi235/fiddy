@@ -1,3 +1,4 @@
+import { RAD } from '../angle.js';
 import type { ParamValue } from '../design.js';
 import { derivationWork, generationsOf, grammarOf } from '../lsystem/cache.js';
 import { DEFAULT_MODULE_CAP } from '../lsystem/rewrite.js';
@@ -6,8 +7,6 @@ import type { Rng } from '../random.js';
 import type { Bud } from '../skeleton.js';
 import { chosen, chosenPipeParam, elongateParam, girthParam } from './maturation.js';
 import type { StageKind } from './types.js';
-
-const RAD = Math.PI / 180;
 
 /** An L-system's params with defaults filled, as the stage and a UI's views both read them. */
 export const lsystemParams = (p: Record<string, ParamValue>) => ({

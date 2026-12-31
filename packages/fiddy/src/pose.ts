@@ -2,7 +2,7 @@ import { type Design, type Stage, timingOf } from './design.js';
 import { KINDS, paramsOf } from './kinds/index.js';
 import { type Maturation, STILL } from './kinds/maturation.js';
 import type { Bud, Polygon, Skeleton, TreeNode } from './skeleton.js';
-import { type Span, spansOf } from './spans.js';
+import { endOf, type Span, spansOf } from './spans.js';
 import { add, scale, sub, type Vec3 } from './vec.js';
 
 /** What paces the growth front through a stage's nodes: `born`, or, where every node of the stage
@@ -69,7 +69,7 @@ function formation(nodes: readonly TreeNode[], spans: readonly Span[], pace: Pac
  */
 export function pose(raw: Skeleton, design: Design, seconds: number, pace: Pace = 'born'): Skeleton {
   const spans = spansOf(design);
-  const end = spans.at(-1)?.end ?? 0;
+  const end = endOf(spans);
   const t = Math.min(seconds, end);
   const { grow } = timingOf(design);
   const formed = formation(raw.nodes, spans, pace);

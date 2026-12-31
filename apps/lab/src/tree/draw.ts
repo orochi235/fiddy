@@ -1,5 +1,5 @@
 import type { Skeleton, TreeNode } from 'fiddy';
-import { ACCENT, DIM, HOVER, INK, LEAF } from '../colors';
+import { ACCENT, DIM, HOVER, INK, LEAF } from '@lab/colors';
 
 /** What paces growth playback: arc length (`born`), or the turtle's module order. */
 export type RevealMode = 'grow' | 'turtle';

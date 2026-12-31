@@ -19,3 +19,6 @@ export function spansOf(design: Design): Span[] {
     return { stage: s.id, start, end: t };
   });
 }
+
+/** When the last of `spans` ends, in seconds: the tree is finished from then on. */
+export const endOf = (spans: readonly Span[]): number => spans.at(-1)?.end ?? 0;

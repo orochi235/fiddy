@@ -1,6 +1,6 @@
 import type { Skeleton } from 'fiddy';
 import { useEffect, useRef } from 'react';
-import { drawSkeleton } from '../tree/draw';
+import { drawSkeleton } from '@lab/tree/draw';
 
 /** A small fixed-size drawing of a skeleton. */
 export function Thumb({ skeleton, size, className }: { skeleton: Skeleton; size: number; className?: string }) {

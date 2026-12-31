@@ -1,3 +1,4 @@
+import { RAD } from './angle.js';
 import { hashString } from './random.js';
 import type { Bud, Polygon, TreeNode } from './skeleton.js';
 import { add, cross, distance, rotate, sub, type Vec3 } from './vec.js';
@@ -20,7 +21,6 @@ export interface Wind {
 }
 
 const TAU = 2 * Math.PI;
-const RAD = Math.PI / 180;
 const UP: Vec3 = [0, 1, 0];
 const unit = (h: number) => h / 2 ** 32;
 

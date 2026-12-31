@@ -1,6 +1,6 @@
 import { KINDS, lsystemParams, type Motion, paramsInUse, paramsOf, type Selector, type Stage, takeDefines } from 'fiddy';
 import { MenuButton, Select } from '@weasel-js/ui';
-import type { Hover } from '../tree/draw';
+import type { Hover } from '@lab/tree/draw';
 import { GrammarPanel } from './GrammarPanel';
 import { NumberField } from './NumberField';
 import './Inspector.css';
@@ -111,5 +111,5 @@ export function Inspector({ stage, seed, hover, onHover, onStage, onAdd, onRemov
 
 function grammarProps(values: Stage['params']) {
   const p = lsystemParams(values);
-  return { text: p.grammar, n: p.n, delta: p.delta, cap: p.cap };
+  return { text: p.grammar, n: p.n, delta: p.delta, thin: p.thin, cap: p.cap };
 }

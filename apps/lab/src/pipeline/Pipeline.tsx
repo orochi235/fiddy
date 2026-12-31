@@ -1,7 +1,7 @@
 import { EffectEditor, type EffectRun } from '@weasel-js/diagram/effect';
 import type { Design, StageResult } from 'fiddy';
 import { useEffect, useMemo, useRef } from 'react';
-import { GROUND } from '../colors';
+import { GROUND } from '@lab/colors';
 import { designDoc, stagesAfter } from './doc';
 import { closeRun, PREVIEW, runOf } from './run';
 import './Pipeline.css';
