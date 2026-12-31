@@ -1,6 +1,6 @@
 import type { EffectRun, EffectStageRun } from '@weasel-js/diagram/effect';
 import type { Design, StageResult } from 'fiddy';
-import { thumbnail } from '../tree/draw';
+import { thumbnail } from '@lab/tree/draw';
 
 export const PREVIEW = { width: 120, height: 84 };
 

@@ -1,6 +1,6 @@
 import type { Animator, Design } from 'fiddy';
 import { Select } from '@weasel-js/ui';
-import type { RevealMode } from '../tree/draw';
+import type { RevealMode } from '@lab/tree/draw';
 import { Score } from './Score';
 import './Transport.css';
 

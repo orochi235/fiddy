@@ -1,8 +1,8 @@
 import { animate, emptySkeleton, growSteps } from 'fiddy';
 import { useEffect, useMemo, useState } from 'react';
-import { initialState } from '../link';
-import { lastGrown, treeAt } from '../playback/shown';
-import { TreeView } from '../tree/TreeView';
+import { initialState } from '@lab/link';
+import { lastGrown, treeAt } from '@lab/playback/shown';
+import { TreeView } from '@lab/tree/TreeView';
 
 /** Playback runs at this share of real time, so a tile's tree grows slowly enough to watch. */
 const PACE = 0.35;

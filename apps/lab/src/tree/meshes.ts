@@ -1,6 +1,6 @@
 import { emptySkeleton, joinMeshes, leafMesh, type Mesh, polygonMesh, type Skeleton, toGlb, tubeMesh } from 'fiddy';
 import { Color } from 'three';
-import { BARK, LEAF } from '../colors';
+import { BARK, LEAF } from '@lab/colors';
 import { WEIGHT } from './draw';
 
 /** How the 3D tree is dressed. */

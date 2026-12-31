@@ -1,6 +1,6 @@
 import { derivationSeeds, generationsOf, grammarOf, type Grammar, type Module, moduleString, ParseError, streamFor, templateText } from 'fiddy';
 import { useMemo } from 'react';
-import type { Hover } from '../tree/draw';
+import type { Hover } from '@lab/tree/draw';
 import { Thumb } from './Thumb';
 import { SKETCH_CAP, turtleSketch } from './turtleSketch';
 import './GrammarPanel.css';

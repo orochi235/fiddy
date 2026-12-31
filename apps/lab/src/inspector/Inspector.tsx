@@ -1,6 +1,6 @@
 import { KINDS, lsystemParams, type Motion, paramsInUse, paramsOf, type Selector, type Stage, takeDefines } from 'fiddy';
 import { MenuButton, Select } from '@weasel-js/ui';
-import type { Hover } from '../tree/draw';
+import type { Hover } from '@lab/tree/draw';
 import { GrammarPanel } from './GrammarPanel';
 import { NumberField } from './NumberField';
 import './Inspector.css';

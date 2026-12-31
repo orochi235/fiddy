@@ -1,5 +1,5 @@
 import { type Animator, growSteps, type Moment, pose, type Skeleton, type StageResult, WorkBudgetError } from 'fiddy';
-import type { RevealMode } from '../tree/draw';
+import type { RevealMode } from '@lab/tree/draw';
 
 export const lastGrown = (steps: readonly StageResult[]): Extract<StageResult, { raw: Skeleton }> | null => {
   for (let i = steps.length - 1; i >= 0; i--) {
