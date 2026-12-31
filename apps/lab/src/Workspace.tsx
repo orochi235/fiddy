@@ -10,7 +10,7 @@ import { editStage, useFiddy, withStages } from './session';
 import { presetState } from './state';
 import { Transport } from './transport/Transport';
 import type { Hover, RevealMode } from './tree/draw';
-import { lastGrown, treeAt } from './tree/shown';
+import { lastGrown, treeAt } from './playback/shown';
 import { TreeView } from './tree/TreeView';
 
 // three.js loads only once the 3D view is first shown.
