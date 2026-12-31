@@ -1,16 +1,17 @@
 import { animate, emptySkeleton, growSteps, PRESETS, type Skeleton, type Stage } from 'fiddy';
 import { useHashLink } from '@weasel-js/labkit/link';
 import { PropertyRow, ResizeHandle, Select } from '@weasel-js/ui';
-import { type CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Inspector } from './inspector/Inspector';
 import { LINK } from './link';
 import { usePaneWidth } from './paneWidth';
 import { Pipeline } from './pipeline/Pipeline';
+import { useClock } from './playback/clock';
+import { lastGrown, treeAt } from './playback/shown';
 import { editStage, useFiddy, withStages } from './session';
 import { presetState } from './state';
 import { Transport } from './transport/Transport';
 import type { Hover, RevealMode } from './tree/draw';
-import { lastGrown, treeAt } from './playback/shown';
 import { TreeView } from './tree/TreeView';
 
 // three.js loads only once the 3D view is first shown.
@@ -33,37 +34,16 @@ export function Workspace() {
   const [selected, setSelected] = useState<string | null>(() => design.stages.at(-1)?.id ?? null);
   const [hover, setHover] = useState<Hover | null>(null);
   const [reveal, setReveal] = useState<RevealMode>('grow');
-  const [playing, setPlaying] = useState(false);
   const [view, setView] = useState<'2d' | '3d'>('2d');
   const pipe = usePaneWidth('pipe', 400);
   const inspector = usePaneWidth('inspector', 340);
 
   const animator = useMemo(() => animate(design), [design]);
-  const [t, setT] = useState(() => animator.grownAt);
-
-  // A playhead resting on the finished tree stays on it when an edit moves where growth ends.
-  const previous = useRef(animator);
-  useEffect(() => {
-    const before = previous.current.grownAt;
-    previous.current = animator;
-    if (!playing) setT((v) => (v >= before - 1e-6 ? animator.grownAt : Math.min(v, animator.loop)));
-  }, [animator]);
+  const { t, playing, setPlaying, seek } = useClock(animator, { playing: false });
 
   useHashLink(state, setState, LINK);
 
-  useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    let raf = requestAnimationFrame(function tick(now) {
-      const dt = (now - last) / 1000;
-      last = now;
-      setT((v) => (v + dt) % animator.loop);
-      raf = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [playing, animator]);
-
-  const moment = useMemo(() => animator.at(Math.min(t, animator.loop)), [animator, t]);
+  const moment = useMemo(() => animator.at(t), [animator, t]);
   const steps = useMemo(() => growSteps(design), [design]);
   const { skeleton: current, failed } = useMemo(() => treeAt(animator, steps, moment, reveal), [animator, steps, moment, reveal]);
   const good = useRef<Skeleton | null>(null);
@@ -138,14 +118,11 @@ export function Workspace() {
         <Transport
           design={design}
           animator={animator}
-          t={Math.min(t, animator.loop)}
+          t={t}
           playing={playing}
           reveal={reveal}
           onPlay={setPlaying}
-          onSeek={(v) => {
-            setPlaying(false);
-            setT(v);
-          }}
+          onSeek={seek}
           onReveal={setReveal}
         />
       </div>
