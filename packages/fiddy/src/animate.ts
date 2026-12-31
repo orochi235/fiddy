@@ -2,7 +2,7 @@ import { type Channel, keys, mix, type Patch, patch, sum, wave } from '@msb235/b
 import { type Design, type Stage, timingOf } from './design.js';
 import { KINDS } from './kinds/index.js';
 import type { Motion } from './motion.js';
-import { spansOf } from './spans.js';
+import { endOf, type Span, spansOf } from './spans.js';
 
 /** The design at one moment: every moving param fixed, how far each stage has grown, 0–1, and the
  *  seconds of growth so far, which `pose` ages the tree to. */
@@ -19,7 +19,9 @@ export interface Animator {
    *  growth, whichever is longer. */
   readonly loop: number;
   /** When each stage grows, in seconds into the loop. */
-  readonly spans: readonly { stage: string; start: number; end: number }[];
+  readonly spans: readonly Span[];
+  /** Seconds into the loop at which the last stage finishes growing. */
+  readonly grownAt: number;
   /** The design `seconds` into its timeline. Any time is allowed; the loop repeats. */
   at(seconds: number): Moment;
 }
@@ -57,7 +59,7 @@ export function animate(design: Design): Animator {
   const moving = movers.length > 0 || design.stages.some((s) => KINDS[s.kind]?.clocked);
   // A still design's loop is its growth, so playback and the scrubber hold no dead time; a moving
   // one's is the set loop, stretched to fit its growth.
-  const grownAt = spans.at(-1)?.end ?? 0;
+  const grownAt = endOf(spans);
   const loop = moving || grownAt === 0 ? Math.max(timingOf(design).loop, grownAt) : grownAt;
   const loopMs = loop * 1000;
 
@@ -78,6 +80,7 @@ export function animate(design: Design): Animator {
     moving,
     loop,
     spans,
+    grownAt,
     at(seconds) {
       const into = (((seconds * 1000) % loopMs) + loopMs) % loopMs;
       let ms = pass * loopMs + into;

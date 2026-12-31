@@ -16,7 +16,7 @@ export function Bare({ still }: { still: boolean }) {
   const [{ design }] = useState(initialState);
   const animator = useMemo(() => animate(design), [design]);
   const steps = useMemo(() => growSteps(design), [design]);
-  const [t, setT] = useState(() => (still ? (animator.spans.at(-1)?.end ?? 0) : 0));
+  const [t, setT] = useState(() => (still ? animator.grownAt : 0));
 
   useEffect(() => {
     if (still) return;

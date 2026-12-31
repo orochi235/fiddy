@@ -20,6 +20,8 @@ describe('animate', () => {
       { stage: 'a', start: 0, end: 2 },
       { stage: 'b', start: 2, end: 4 },
     ]);
+    expect(a.grownAt).toBe(4);
+    expect(a.loop).toBe(10);
     expect(a.at(0).grown).toEqual({ seed: 1, a: 0, b: 0 });
     expect(a.at(1).grown.a).toBeCloseTo(0.5, 6);
     expect(a.at(3).grown).toMatchObject({ a: 1 });

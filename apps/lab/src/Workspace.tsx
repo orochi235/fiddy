@@ -39,15 +39,14 @@ export function Workspace() {
   const inspector = usePaneWidth('inspector', 340);
 
   const animator = useMemo(() => animate(design), [design]);
-  const grownBy = (a: typeof animator) => a.spans.at(-1)?.end ?? 0;
-  const [t, setT] = useState(() => grownBy(animator));
+  const [t, setT] = useState(() => animator.grownAt);
 
   // A playhead resting on the finished tree stays on it when an edit moves where growth ends.
   const previous = useRef(animator);
   useEffect(() => {
-    const before = grownBy(previous.current);
+    const before = previous.current.grownAt;
     previous.current = animator;
-    if (!playing) setT((v) => (v >= before - 1e-6 ? grownBy(animator) : Math.min(v, animator.loop)));
+    if (!playing) setT((v) => (v >= before - 1e-6 ? animator.grownAt : Math.min(v, animator.loop)));
   }, [animator]);
 
   useHashLink(state, setState, LINK);
