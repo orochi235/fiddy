@@ -1,8 +1,7 @@
+import { RAD } from '../angle.js';
 import { growLight } from '../light/sim.js';
 import { elongateParam, pipeParam, piped } from './maturation.js';
 import type { StageKind } from './types.js';
-
-const RAD = Math.PI / 180;
 
 /** Palubicki et al.'s self-organizing trees: every selected bud grows a tree, cycle by cycle, and
  *  all of them compete for light through one shadow grid. */

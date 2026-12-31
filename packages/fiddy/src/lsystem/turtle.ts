@@ -1,3 +1,4 @@
+import { RAD } from '../angle.js';
 import { type Budget, NODE_WORK } from '../budget.js';
 import { type Frame, forward, level, pitch, roll, tidy, yaw } from '../frame.js';
 import type { Bud, Polygon, TreeNode } from '../skeleton.js';
@@ -40,8 +41,6 @@ interface Open {
   /** The positions `.` marked. */
   marked: Vec3[];
 }
-
-const RAD = Math.PI / 180;
 
 const same = (a: Vec3, b: Vec3) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-9;
 

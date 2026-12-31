@@ -1,3 +1,4 @@
+import { RAD } from '../angle.js';
 import { ParseError } from './types.js';
 
 /** A compiled expression: reads module parameters from `env` by the slots its scope gave them. */
@@ -11,8 +12,6 @@ export interface Scope {
   slots: ReadonlyMap<string, number>;
   constants: Readonly<Record<string, number>>;
 }
-
-const RAD = Math.PI / 180;
 
 /** Trigonometry is in degrees, like the turtle's angles. */
 const FUNCTIONS: Record<string, (...a: number[]) => number> = {

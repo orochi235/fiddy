@@ -1,3 +1,4 @@
+import { RAD } from '../angle.js';
 import { type Budget, NODE_WORK } from '../budget.js';
 import type { ParamValue } from '../design.js';
 import { type Frame, forward, roll, tidy, yaw } from '../frame.js';
@@ -5,8 +6,6 @@ import type { Rng } from '../random.js';
 import type { Bud, TreeNode } from '../skeleton.js';
 import { chosen, chosenPipeParam, elongateParam, girthParam } from './maturation.js';
 import type { ParamSpec, StageKind } from './types.js';
-
-const RAD = Math.PI / 180;
 
 /** Weber & Penn's shape ratios: a first-level branch's length factor at `r`, its distance from the
  *  trunk's tip over the trunk's branched length (1 at the lowest branch, 0 at the tip). */
